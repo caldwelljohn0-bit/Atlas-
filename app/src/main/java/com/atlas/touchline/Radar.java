@@ -1,0 +1,12 @@
+package com.atlas.touchline;
+import java.util.*;
+final class Radar {
+ static final class Point {final double x,y;Point(double x,double y){this.x=x;this.y=y;}}
+ static final class Frame {final List<Point> home,away;final Point ball;final String cue;Frame(List<Point> h,List<Point>a,Point b,String c){home=h;away=a;ball=b;cue=c;}String summary(){return "Home "+home.size()+", away "+away.size()+", ball "+(ball==null?"uncertain":"candidate")+" — "+cue;}}
+ final int[] colors;final int tolerance;
+ Radar(int h,int a,int b,int t){colors=new int[]{h,a,b};tolerance=t;}
+ static int distColor(int a,int b){int r=((a>>16)&255)-((b>>16)&255),g=((a>>8)&255)-((b>>8)&255),bl=(a&255)-(b&255);return r*r+g*g+bl*bl;}
+ Frame analyze(int[] p,int w,int h){int[] labels=new int[p.length],q=new int[p.length];List<Point> home=new ArrayList<>(),away=new ArrayList<>(),balls=new ArrayList<>();for(int i=0;i<p.length;i++){int best=tolerance*tolerance+1;for(int k=0;k<3;k++){int d=distColor(p[i],colors[k]);if(d<best){best=d;labels[i]=k+1;}}}for(int i=0;i<p.length;i++){int k=labels[i];if(k==0)continue;int read=0,end=1;q[0]=i;labels[i]=0;long sx=0,sy=0;int minX=w,maxX=0,minY=h,maxY=0;while(read<end){int j=q[read++],x=j%w,y=j/w;sx+=x;sy+=y;minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);if(x>0)end=add(j-1,k,labels,q,end);if(x+1<w)end=add(j+1,k,labels,q,end);if(y>0)end=add(j-w,k,labels,q,end);if(y+1<h)end=add(j+w,k,labels,q,end);}int bw=maxX-minX+1,bh=maxY-minY+1;if(end<2||end>Math.max(8,w*h/100)||bw>2.5*bh||bh>2.5*bw||end<.4*bw*bh)continue;Point pt=new Point((double)sx/end/(w-1),(double)sy/end/(h-1));(k==1?home:k==2?away:balls).add(pt);}
+ Point ball=balls.size()==1?balls.get(0):null;String cue="Calibrate radar; insufficient evidence";if(ball!=null&&home.size()>=3&&home.size()<=11&&away.size()>=3&&away.size()<=11){double a=near(ball,home),b=near(ball,away);if(a+.025<b&&a<.12)cue=b<.12?"Possible nearby pressure: review support options":"Possible space: review advancement";else if(b+.025<a&&b<.12)cue="Possible opponent possession: review defensive shape";else cue="Possession unclear";}return new Frame(home,away,ball,cue);}
+ static int add(int p,int k,int[] l,int[] q,int n){if(l[p]==k){l[p]=0;q[n++]=p;}return n;}static double near(Point b,List<Point> ps){double d=Double.POSITIVE_INFINITY;for(Point p:ps)d=Math.min(d,Math.hypot(b.x-p.x,b.y-p.y));return d;}
+}

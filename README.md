@@ -1,2 +1,2 @@
-# ATLAS Coach
-No-root Android recording and manual review prototype. Automatic AI recognition is not implemented. This is a simplified build candidate, not the full V0.4 archive.
+# ATLAS Device Test 0.4
+Separate Android package (com.atlas.touchline). Does not replace the training center. Import a screen recording, calibrate radar crop and marker colors, run a synthetic test and recorded sample analysis, test text-to-speech, and share device diagnostics. No internet permission, no remote-control access, no live overlay. Detection is experimental and candidate counts are not accuracy. This is a safe first physical-device test build, not the full Touchline 0.3 live overlay project. APK is debug signed. No device testing has been done.
