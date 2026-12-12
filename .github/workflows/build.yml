@@ -1,7 +1,7 @@
-name: Build ATLAS Device Test
+name: Build ATLAS Assistant Preview
 on:
   push:
-    branches: [touchline-device-test]
+    branches: [atlas-assistant-preview]
   workflow_dispatch:
 permissions:
   contents: write
@@ -26,12 +26,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Test memory engine
+        run: |
+          mkdir -p /tmp/atlas-tests
+          javac -d /tmp/atlas-tests app/src/main/java/com/atlas/touchline/MemoryEngine.java tests/MemoryEngineTest.java
+          java -Xmx256m -cp /tmp/atlas-tests com.atlas.touchline.MemoryEngineTest
       - run: gradle --no-daemon assembleDebug
-      - run: cp app/build/outputs/apk/debug/app-debug.apk ATLAS-Device-Test.apk
+      - run: cp app/build/outputs/apk/debug/app-debug.apk ATLAS-Assistant.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: ATLAS-Device-Test
-          path: ATLAS-Device-Test.apk
-      - run: gh release create "device-test-${GITHUB_RUN_ID}" ATLAS-Device-Test.apk --target "$GITHUB_SHA" --prerelease --title "ATLAS Device Test" --notes "Debug-signed local recorded-gameplay and diagnostics test; no live overlay; not device-tested."
+          name: ATLAS-Assistant
+          path: ATLAS-Assistant.apk
+      - run: gh release create "assistant-preview-${GITHUB_RUN_ID}" ATLAS-Assistant.apk --target "$GITHUB_SHA" --prerelease --title "ATLAS Assistant Preview" --notes "Debug-signed preview: local command memory, tap-to-talk, British TTS preference, recorded review. No always-on wake word or general-purpose AI backend. Not device-tested."
         env:
           GH_TOKEN: ${{ github.token }}

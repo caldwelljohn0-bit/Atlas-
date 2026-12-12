@@ -5,7 +5,9 @@ public class MainActivity extends Activity {
  void button(String s,Runnable r){Button b=new Button(this);b.setText(s);root.addView(b);b.setOnClickListener(v->r.run());}
  TextView label(String s){TextView t=new TextView(this);t.setText(s);root.addView(t);return t;}
  @Override public void onCreate(Bundle state){super.onCreate(state);ScrollView scroll=new ScrollView(this);root=new LinearLayout(this);root.setOrientation(1);root.setPadding(24,40,24,24);scroll.addView(root);setContentView(scroll);
- label("ATLAS | Device Test 0.4");label("Local-only recorded match test. No game input, background recording, network access or remote control.");
+ label("ATLAS | Assistant 0.5"); 
+ button("Talk to ATLAS / voice memory",()->startActivity(new Intent(this,AssistantActivity.class)));
+ label("Local-only recorded match test. No game input, background recording, network access or remote control.");
  result=label("Run the synthetic test, then select a saved gameplay video.");
  crop=new EditText(this);crop.setSingleLine();crop.setText(".38,.75,.62,.98");label("Radar crop: left,top,right,bottom as fractions");root.addView(crop);
  colors=new EditText(this);colors.setSingleLine();colors.setText("278cff,ff3434,ffffff,65");label("Home, away, ball RGB hex; color tolerance (0-441)");root.addView(colors);
@@ -13,9 +15,9 @@ public class MainActivity extends Activity {
  analyze=new Button(this);analyze.setText("Analyze saved video");root.addView(analyze);analyze.setOnClickListener(v->runVideo());
  image=new ImageView(this);image.setAdjustViewBounds(true);root.addView(image,new LinearLayout.LayoutParams(-1,-2));
  button("Test voice coaching",()->speak("Release sprint. Look for support."));button("Share diagnostic report",()->{Intent i=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,device()+"\n"+report);startActivity(Intent.createChooser(i,"Share ATLAS report"));});
- voice=new TextToSpeech(this,s->{if(!destroyed&&voice!=null&&s==TextToSpeech.SUCCESS)voiceReady=voice.setLanguage(Locale.US)>=0;});
+ voice=new TextToSpeech(this,s->{if(!destroyed&&voice!=null&&s==TextToSpeech.SUCCESS)voiceReady=voice.setLanguage(Locale.UK)>=0;});
  }
- String device(){ActivityManager.MemoryInfo m=new ActivityManager.MemoryInfo();getSystemService(ActivityManager.class).getMemoryInfo(m);return "ATLAS 0.4 device report\nModel: "+Build.MODEL+"\nAndroid API: "+Build.VERSION.SDK_INT+"\nAvailable RAM MiB: "+m.availMem/1048576+"\nThermal status: "+getSystemService(PowerManager.class).getCurrentThermalStatus();}
+ String device(){ActivityManager.MemoryInfo m=new ActivityManager.MemoryInfo();getSystemService(ActivityManager.class).getMemoryInfo(m);return "ATLAS 0.5 device report\nModel: "+Build.MODEL+"\nAndroid API: "+Build.VERSION.SDK_INT+"\nAvailable RAM MiB: "+m.availMem/1048576+"\nThermal status: "+getSystemService(PowerManager.class).getCurrentThermalStatus();}
  void speak(String text){if(voiceReady&&voice!=null){int code=voice.speak(text,TextToSpeech.QUEUE_FLUSH,null,"atlas-"+SystemClock.elapsedRealtime());report+="\nVoice request result: "+code;result.setText(report);}else{report+="\nVoice engine unavailable";result.setText(report);}}
  void synthetic(){int w=100,h=60;int[] pixels=new int[w*h];Arrays.fill(pixels,0x225522);int[] xs={10,20,30,60,70,80,32},ys={10,30,40,10,30,40,40};for(int i=0;i<7;i++)for(int y=ys[i];y<ys[i]+2;y++)for(int x=xs[i];x<xs[i]+2;x++)pixels[y*w+x]=i<3?0x278cff:i<6?0xff3434:0xffffff;Radar.Frame f=new Radar(0x278cff,0xff3434,0xffffff,30).analyze(pixels,w,h);report=(f.home.size()==3&&f.away.size()==3&&f.ball!=null?"PASS":"FAIL")+": synthetic radar, not real gameplay accuracy\n"+f.summary();result.setText(report);Bitmap bitmap=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);for(int j=0;j<pixels.length;j++)pixels[j]|=0xff000000;bitmap.setPixels(pixels,0,w,0,0,w,h);image.setImageBitmap(Bitmap.createScaledBitmap(bitmap,500,300,false));bitmap.recycle();}
  @Override protected void onActivityResult(int r,int code,Intent i){super.onActivityResult(r,code,i);if(r==2&&code==RESULT_OK&&i!=null){selected=i.getData();result.setText("Video selected. Confirm radar settings and tap Analyze.");}}
