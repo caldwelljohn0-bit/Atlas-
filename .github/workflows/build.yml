@@ -37,6 +37,6 @@ jobs:
         with:
           name: ATLAS-Assistant
           path: ATLAS-Assistant.apk
-      - run: gh release create "assistant-preview-${GITHUB_RUN_ID}" ATLAS-Assistant.apk --target "$GITHUB_SHA" --prerelease --title "ATLAS Assistant Preview" --notes "Debug-signed preview: local command memory, tap-to-talk, British TTS preference, recorded review. No always-on wake word or general-purpose AI backend. Not device-tested."
+      - run: gh release create "assistant-preview-${GITHUB_RUN_ID}" ATLAS-Assistant.apk --target "$GITHUB_SHA" --prerelease --title "ATLAS Assistant Preview" --notes "Debug-signed preview with local command memory, tap-to-talk, British TTS preference, recorded review. No always-on wake word or general-purpose AI backend. Not device-tested."
         env:
           GH_TOKEN: ${{ github.token }}
