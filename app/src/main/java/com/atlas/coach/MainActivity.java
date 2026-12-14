@@ -19,12 +19,13 @@ button("Export timestamped review images",()->export());
 TextView tips=new TextView(this);tips.setText("Review checklist: Was the receiver open? Did you sprint into pressure? Did you pull a defender out of position? Was your shooting angle clear?");layout.addView(tips);
 }
 void decisionCoach(){
-String[] labels={"My team has possession","Ball carrier is under pressure","A safe passing outlet is open","Forward lane is open (right)","A clear shooting chance exists","Defensive cover is in place","Opponent took a heavy touch"};
+String[] labels={"Ball carrier is under pressure","A safe passing outlet is open","Forward lane is open (right)","A clear shooting chance exists","Defensive cover is in place","Opponent took a heavy touch"};
 LinearLayout panel=new LinearLayout(this);panel.setOrientation(1);panel.setPadding(20,12,20,12);
 TextView intro=new TextView(this);intro.setText("Use after a match or during offline practice. Check only confirmed observations. Unchecked means not confirmed.");panel.addView(intro);
+Spinner possession=new Spinner(this);possession.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"Choose possession","My team","Opponent"}));panel.addView(possession);
 CheckBox[] boxes=new CheckBox[labels.length];for(int j=0;j<labels.length;j++){boxes[j]=new CheckBox(this);boxes[j].setText(labels[j]);panel.addView(boxes[j]);}
 Button analyze=new Button(this);analyze.setText("Recommend decision");panel.addView(analyze);TextView result=new TextView(this);panel.addView(result);
-analyze.setOnClickListener(v->{TacticalEngine.Decision d=TacticalEngine.recommend(boxes[0].isChecked(),boxes[1].isChecked(),boxes[2].isChecked(),boxes[3].isChecked(),boxes[4].isChecked(),boxes[5].isChecked(),boxes[6].isChecked());result.setText(d.action+"\n"+d.advice+"\n"+d.evidence+"\nRule-based advice; not a calibrated confidence score.");});
+analyze.setOnClickListener(v->{if(possession.getSelectedItemPosition()==0){result.setText("Choose who has possession first.");return;}TacticalEngine.Decision d=TacticalEngine.recommend(possession.getSelectedItemPosition()==1,boxes[0].isChecked(),boxes[1].isChecked(),boxes[2].isChecked(),boxes[3].isChecked(),boxes[4].isChecked(),boxes[5].isChecked());result.setText(d.action+"\n"+d.advice+"\n"+d.evidence+"\nRule-based advice; not a calibrated confidence score.");});
 ScrollView scroll=new ScrollView(this);scroll.addView(panel);new AlertDialog.Builder(this).setTitle("ATLAS Decision Coach").setView(scroll).setPositiveButton("Close",null).show();
 }
 void history(){new AlertDialog.Builder(this).setTitle("Saved match history").setMessage(getSharedPreferences("journal",0).getString("history","No matches yet. Save a result after playing.")).setPositiveButton("Close",null).show();}
