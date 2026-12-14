@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -16,8 +16,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: android-actions/setup-android@v3
       - name: Test policy engine
         run: |
+          set -euo pipefail
           mkdir -p out/test
           javac -d out/test ram-boost/src/com/atlas/ramboost/Rules.java ram-boost/tests/com/atlas/ramboost/RulesTest.java
           java -cp out/test com.atlas.ramboost.RulesTest | tee out/test-report.txt
