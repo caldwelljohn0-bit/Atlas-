@@ -1,0 +1,4 @@
+import com.atlas.network.Probe;import java.net.*;import javax.net.SocketFactory;
+public class ProbeTest {
+ public static void main(String[] args)throws Exception{int count=0;try(ServerSocket server=new ServerSocket(0,16,InetAddress.getByName("127.0.0.1"))){Thread t=new Thread(()->{try{for(int i=0;i<20;i++)try(Socket s=server.accept()){} }catch(Exception ignored){}});t.setDaemon(true);t.start();for(int i=0;i<20;i++){double d=Probe.tcp(SocketFactory.getDefault(),"127.0.0.1",server.getLocalPort(),500);if(d<0||d>2000)throw new AssertionError("loopback probe failed");count++;}t.join(2000);}if(Probe.tcp(SocketFactory.getDefault(),"127.0.0.1",0,500)>=0)throw new AssertionError("invalid endpoint succeeded");count++;System.out.println("PASS: "+count+" local TCP probe checks (20 loopback connects, 1 invalid endpoint); no external traffic or Android device.");}
+}

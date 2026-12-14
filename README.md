@@ -1,2 +1,3 @@
-# ATLAS Coach
-No-root Android recording and manual review prototype. Automatic AI recognition is not implemented. This is a simplified build candidate, not the full V0.4 archive.
+# ATLAS Network Dominance 0.1.1
+Isolated Android build branch. Pre-match diagnostic tool; no VPN, game modification, automatic rerouting or overlay. TCP probes to Cloudflare are not game ping or packet loss. General internet diagnostics require internet access. Only INTERNET and ACCESS_NETWORK_STATE permissions. Android 10+ target 35, Android 17 device testing unverified. No guarantee of EA approval. Quick test, network comparison, DNS, limited loaded-delay test, local history, battery temperature, RAM and thermal status. Manually switch networks before matchmaking. No background monitor.
+Build: GitHub Actions workflow on branch push; download signed debug APK artifact only after success. Local build: JDK 17, SDK 35, build tools 35.0.0, Gradle 8.9, bash tests/run.sh, gradle :app:assembleDebug. No physical-device validation yet.
