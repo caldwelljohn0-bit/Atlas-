@@ -6,6 +6,7 @@ void button(String s,Runnable r){Button b=new Button(this);b.setText(s);layout.a
 public void onCreate(Bundle b){super.onCreate(b);ScrollView scroll=new ScrollView(this);layout=new LinearLayout(this);layout.setOrientation(1);layout.setPadding(32,48,32,32);scroll.addView(layout);setContentView(scroll);
 status=new TextView(this);status.setText("ATLAS | Offline Training Center");status.setTextSize(24);layout.addView(status);
 button("Training academy — practice decisions",()->academy());
+button("Decision coach — review a situation",()->decisionCoach());
 button("Match diagnosis — find your weakness",()->diagnose());
 button("Formation board",()->board());
 button("Review saved matches",()->history());
@@ -16,6 +17,15 @@ button("Import gameplay",()->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i
 video=new VideoView(this);layout.addView(video,new LinearLayout.LayoutParams(-1,240));MediaController c=new MediaController(this);c.setAnchorView(video);video.setMediaController(c);
 button("Export timestamped review images",()->export());
 TextView tips=new TextView(this);tips.setText("Review checklist: Was the receiver open? Did you sprint into pressure? Did you pull a defender out of position? Was your shooting angle clear?");layout.addView(tips);
+}
+void decisionCoach(){
+String[] labels={"My team has possession","Ball carrier is under pressure","A safe passing outlet is open","Forward lane is open (right)","A clear shooting chance exists","Defensive cover is in place","Opponent took a heavy touch"};
+LinearLayout panel=new LinearLayout(this);panel.setOrientation(1);panel.setPadding(20,12,20,12);
+TextView intro=new TextView(this);intro.setText("Use after a match or during offline practice. Check only confirmed observations. Unchecked means not confirmed.");panel.addView(intro);
+CheckBox[] boxes=new CheckBox[labels.length];for(int j=0;j<labels.length;j++){boxes[j]=new CheckBox(this);boxes[j].setText(labels[j]);panel.addView(boxes[j]);}
+Button analyze=new Button(this);analyze.setText("Recommend decision");panel.addView(analyze);TextView result=new TextView(this);panel.addView(result);
+analyze.setOnClickListener(v->{TacticalEngine.Decision d=TacticalEngine.recommend(boxes[0].isChecked(),boxes[1].isChecked(),boxes[2].isChecked(),boxes[3].isChecked(),boxes[4].isChecked(),boxes[5].isChecked(),boxes[6].isChecked());result.setText(d.action+"\n"+d.advice+"\n"+d.evidence+"\nRule-based advice; not a calibrated confidence score.");});
+ScrollView scroll=new ScrollView(this);scroll.addView(panel);new AlertDialog.Builder(this).setTitle("ATLAS Decision Coach").setView(scroll).setPositiveButton("Close",null).show();
 }
 void history(){new AlertDialog.Builder(this).setTitle("Saved match history").setMessage(getSharedPreferences("journal",0).getString("history","No matches yet. Save a result after playing.")).setPositiveButton("Close",null).show();}
 String[][] lessons={{"Your CDM receives facing right. Opponent rushes from the right; your CB is free left.","Sprint right","Pass left to CB","Force a through ball","1","Recycle left, then move into a new passing lane."},{"Opponent counters centrally. Your CDM is between ball and goal.","Pull CB forward","Slide tackle immediately","Track with CDM","2","Keep CBs in line and screen the central pass."},{"Your CAM has space outside the box and a clear curved shooting lane.","Try finesse","Sprint into defender","Pass blindly","0","Release a controlled finesse attempt when balanced."},{"Your winger is trapped near the upper touchline.","Run straight right","Pass diagonally down-left to support","Force cross","1","Use the supporting midfielder to escape pressure."},{"Opponent takes a heavy touch near your midfielder.","Retreat indefinitely","Pull both CBs out","Press with nearest midfielder","2","Press the poor touch while preserving defensive cover."},{"Your striker is marked and your opposite winger is free.","Switch through midfield","Force striker pass","Shoot from midfield","0","Move the defense before attacking the open side."}};
